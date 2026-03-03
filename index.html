@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do-Geuss</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            /* background-image: linear-gradient(to right,#7c184b, #899f21); */
+            background-color: black;
+            position: relative;
+            padding: 0;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        body:before {
+            background-repeat: no-repeat;
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("zoro.jpg");
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: -1;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="guess">
+            <h2>Number Guessing Game</h2>
+
+            <h4>Try and guess a random number between 1 and 100.</h4>
+            <h4>You only have 10 attempts t guess the number.</h4>
+
+            <h1>Guess a Number?</h1>
+            <div class="flex">
+                <input type="number" maxlength="3">
+                <button>Submit Guess!</button>
+            </div>
+            <h4>Guesses remaining:
+                <pre></pre>
+            </h4>
+            <h4>Previous Guess:<span></span></h4>
+
+            <h2></h2>
+        </div>
+    </main>
+    <script src="guess.js"></script>
+</body>
+
+</html>
