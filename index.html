@@ -1,61 +1,193 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Do-Geuss</title>
-    <style>
-        * {
-            padding: 0;
-            margin: 0;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Client-side Number Guessing Game (1-100) with 10-attempt limit, high/low hints, previous guesses tracker, and instant replay." />
+  <title>Number Guessing Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d16'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='36' fill='%234ade80'%3E%3F%3C/text%3E%3C/svg%3E" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            /* background-image: linear-gradient(to right,#7c184b, #899f21); */
-            background-color: black;
-            position: relative;
-            padding: 0;
-            min-height: 100vh;
-            margin: 0;
-        }
+    body {
+      min-height: 100vh;
+      width: 100%;
+      padding: 24px 16px;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        body:before {
-            background-repeat: no-repeat;
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: url("zoro.jpg");
-            background-size: cover;
-            background-position: center;
-            opacity: 0.3;
-            z-index: -1;
-        }
-    </style>
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("zoro.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.25;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    main {
+      width: min(500px, 100%);
+    }
+
+    .guess {
+      padding: 32px 24px;
+      border-radius: 22px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #4ade80;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 5vw, 2.5rem);
+      line-height: 1.15;
+    }
+
+    .rules {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .flex {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      height: 48px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid #22c55e;
+      background: #0b1120;
+      color: #ffffff;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #86efac;
+    }
+
+    button {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: 2px solid #22c55e;
+      background: #0b1120;
+      color: #86efac;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .meta-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .meta-card strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.1rem;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .feedback {
+      min-height: 2rem;
+      font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    @media (max-width: 480px) {
+      .guess {
+        padding: 24px 18px;
+      }
+
+      .meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-
 <body>
-    <main>
-        <div class="guess">
-            <h2>Number Guessing Game</h2>
+  <main>
+    <div class="guess">
+      <p class="eyebrow">Number Guessing Game</p>
+      <h1>Guess a Number</h1>
+      <p class="rules">
+        Pick a random number between <strong>1 and 100</strong>. You have <strong>10 attempts</strong> to find it.
+      </p>
 
-            <h4>Try and guess a random number between 1 and 100.</h4>
-            <h4>You only have 10 attempts t guess the number.</h4>
+      <div class="flex">
+        <label for="guessInput" class="eyebrow" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Your Guess</label>
+        <input id="guessInput" name="guess" type="number" min="1" max="100" step="1" placeholder="Enter 1 – 100" />
+        <button id="submitBtn" type="button">Submit Guess</button>
+      </div>
 
-            <h1>Guess a Number?</h1>
-            <div class="flex">
-                <input type="number" maxlength="3">
-                <button>Submit Guess!</button>
-            </div>
-            <h4>Guesses remaining:
-                <pre></pre>
-            </h4>
-            <h4>Previous Guess:<span></span></h4>
-
-            <h2></h2>
+      <div class="meta">
+        <div class="meta-card">
+          Guesses remaining
+          <strong id="remainingCount">10</strong>
         </div>
-    </main>
-    <script src="guess.js"></script>
-</body>
+        <div class="meta-card">
+          Previous guesses
+          <strong id="previousGuesses">—</strong>
+        </div>
+      </div>
 
+      <h2 id="feedback" class="feedback" role="status" aria-live="polite"></h2>
+    </div>
+  </main>
+  <script src="guess.js"></script>
+</body>
 </html>

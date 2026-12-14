@@ -1,119 +1,94 @@
-let num = Math.floor(Math.random() * 100) + 1;
-let input = document.querySelector("input");
-let button = document.querySelector("button");
-let span = document.querySelector("span");
-let pre = document.querySelector("pre");
-let low = document.querySelector("h2");
-let main = document.querySelector("main")
-let body = document.querySelector("body")
+const MAX_ATTEMPTS = 10;
 
-let prev = [];
-let numg = 1;
-let playgame = true;
+let targetNumber = generateRandomTarget();
+let previousGuesses = [];
+let attemptsUsed = 0;
+let isGameActive = true;
 
-input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && playgame) {
-        handleGuess();
-    }
-});
+const input = document.getElementById("guessInput");
+const actionBtn = document.getElementById("submitBtn");
+const prevEl = document.getElementById("previousGuesses");
+const remainingEl = document.getElementById("remainingCount");
+const feedbackEl = document.getElementById("feedback");
 
-button.addEventListener("click", () => {
-    if (playgame) handleGuess();
-});
-
-function handleGuess() {
-    let guess = parseInt(input.value);
-
-    if (isNaN(guess) || guess < 1 || guess > 100) {
-        alert("Enter a number between 1 and 100");
-        input.value ='';
-        return;
-    }
-
-    prev.push(guess);
-    span.innerText = prev.join(", ");
-    pre.innerText = 10 - numg;
-
-    if (guess === num) {
-        display("🎉 You guessed it right!");
-        endGame();
-    } else if (numg === 10) {
-        display(`❌ Game Over! Number was ${num}`);
-        endGame();
-    } else if (guess < num) {
-        display("📉 Too Low");
-    } else {
-        display("📈 Too High");
-    }
-
-    numg++;
-    input.value = "";
+function generateRandomTarget() {
+  return Math.floor(Math.random() * 100) + 1;
 }
 
-function display(msg) {
-    low.innerText = msg;
+function setFeedback(message) {
+  feedbackEl.textContent = message;
+}
+
+function handleGuess() {
+  const guess = Number.parseInt(input.value, 10);
+
+  if (!Number.isInteger(guess) || guess < 1 || guess > 100 || String(input.value).trim() !== String(guess)) {
+    setFeedback("Please enter a whole number between 1 and 100.");
+    input.value = "";
+    input.focus();
+    return;
+  }
+
+  previousGuesses.push(guess);
+  attemptsUsed += 1;
+  prevEl.textContent = previousGuesses.join(", ");
+  remainingEl.textContent = String(MAX_ATTEMPTS - attemptsUsed);
+
+  if (guess === targetNumber) {
+    setFeedback(`You guessed it right! (${targetNumber})`);
+    endGame();
+  } else if (attemptsUsed >= MAX_ATTEMPTS) {
+    setFeedback(`Game Over! The number was ${targetNumber}.`);
+    endGame();
+  } else if (guess < targetNumber) {
+    setFeedback("Too Low — try a higher number.");
+  } else {
+    setFeedback("Too High — try a lower number.");
+  }
+
+  input.value = "";
+  if (isGameActive) {
+    input.focus();
+  }
 }
 
 function endGame() {
-    playgame = false;
-    input.setAttribute("readonly", "true");
-    button.innerText = "Play Again";
-    button.onclick = resetGame;
+  isGameActive = false;
+  input.readOnly = true;
+  actionBtn.textContent = "Play Again";
 }
 
 function resetGame() {
-    num = Math.floor(Math.random() * 100) + 1;
-    prev = [];
-    numg = 1;
-    playgame = true;
+  targetNumber = generateRandomTarget();
+  previousGuesses = [];
+  attemptsUsed = 0;
+  isGameActive = true;
 
-    span.innerText = "";
-    pre.innerText = "10";
-    low.innerText = "";
+  prevEl.textContent = "—";
+  remainingEl.textContent = String(MAX_ATTEMPTS);
+  setFeedback("");
 
-    input.removeAttribute("readonly");
-    input.value = "";
-
-    button.innerText = "Submit Guess";
-    button.onclick = null;
+  input.readOnly = false;
+  input.value = "";
+  actionBtn.textContent = "Submit Guess";
+  input.focus();
 }
 
-low.style.fontSize = "3rem"
-body.style.backgroundColor = "black"
-body.style.color = "white"
-main.style.height = "100vh"
-body.style.lineHeight = "50px"
-body.style.letterSpacing = "1.5px"
-body.style.textAlign = "center"
-body.style.fontSize = "20px"
+actionBtn.addEventListener("click", () => {
+  if (isGameActive) {
+    handleGuess();
+  } else {
+    resetGame();
+  }
+});
 
-main.style.display  = "flex";
-main.style.justifyContent = "center"
-main.style.alignItems = "center"
-
-let flex = document.querySelector(".flex")
-
-flex.style.display  = "flex";
-flex.style.justifyContent = "center"
-flex.style.alignItems = "center"
-flex.style.flexDirection = "column"
-flex.style.gap = "1rem"
-
-input.style.height = "40px"
-input.style.fontSize = "1rem"
-input.style.borderRadius = "10px"
-input.style.border = "2px solid green"
-input.style.margin = "10px 0"
-
-document.querySelector("h1").style.fontSize = "4rem"
-document.querySelector("h1").style.margin = "2rem"
-
-button.style.height = "50px"
-button.style.width = "300px"
-
-button.style.borderRadius = "40px"
-button.style.border = "2px solid green"
-button.style.margin = "10px 0"
-button.style.backgroundColor = "black"
-button.style.color ="lightgreen"
-button.style.fontSize = "2rem"
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (isGameActive) {
+      handleGuess();
+    } else {
+      resetGame();
+    }
+  }
+});
